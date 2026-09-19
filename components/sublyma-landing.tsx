@@ -56,10 +56,10 @@ const reviews = [
   ['Anlery Muziotti', 'Excelente atención, cuidado de los detalles y responsables puntuales con las fechas de entrega. Muy complacida con su trabajo. Los recomiendo.'],
 ]
 
-const logoUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Sublyma%20Style%20Isologo.png-DT6YPy4EQAS3RctGQ1PxdXeDLdWqT1.jpeg'
+const logoUrl = '/sublyma-logo-transparent.png'
 
 function Logo() {
-  return <img src={logoUrl} alt="Sublyma Style" className="size-12 shrink-0 object-contain mix-blend-screen brightness-125 contrast-110" />
+  return <img src={logoUrl} alt="Sublyma Style" className="size-12 shrink-0 object-contain" />
 }
 
 function QuoteModal({ initialValue, onClose }: { initialValue: string; onClose: () => void }) {
@@ -124,7 +124,7 @@ export function SublymaLanding() {
           <section id="comunidad" className="space-y-3 pt-2"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><Music2 className="size-4 text-purple-400" /> Comunidad y Procesos</h3><div className="grid grid-cols-2 gap-3"><a href="https://instagram.com/sublymastyle" target="_blank" rel="noreferrer" className="flex flex-col items-center rounded-2xl border border-rose-500/30 bg-gradient-to-tr from-amber-500/20 via-rose-500/20 to-purple-500/20 p-3.5 text-center"><Camera className="mb-1 size-7 text-rose-400" /><span className="text-xs font-bold text-white">Instagram</span><span className="mt-0.5 text-[10px] text-slate-300">@sublymastyle</span></a><a href="https://tiktok.com/@sublymastyle" target="_blank" rel="noreferrer" className="flex flex-col items-center rounded-2xl border border-cyan-800/30 bg-[#04293a]/80 p-3.5 text-center"><Music2 className="mb-1 size-7 text-cyan-400" /><span className="text-xs font-bold text-white">TikTok</span><span className="mt-0.5 text-[10px] text-slate-300">@sublymastyle</span></a></div></section>
         </main>
 
-        <footer className="mt-8 space-y-3 border-t border-cyan-800/30 bg-gradient-to-b from-[#04293a]/55 to-transparent px-4 py-5 text-center"><div className="flex items-center justify-center gap-2"><img src={logoUrl} alt="Sublyma Style" className="size-16 shrink-0 object-contain brightness-125 contrast-110 mix-blend-screen" /><span className="text-xs font-bold text-white">Sublyma Style</span></div><p className="mx-auto max-w-xs text-[11px] leading-relaxed text-slate-400">Taller familiar casero dedicado a materializar tus ideas con calidad profesional. Operado desde Guacara, Venezuela.</p><div className="pt-1 text-[10px] font-medium text-cyan-500/80">© 2026 Sublyma Style · Todos los derechos reservados</div></footer>
+        <footer className="mt-8 space-y-3 border-t border-cyan-800/30 bg-gradient-to-b from-[#04293a]/55 to-transparent px-4 py-5 text-center"><div className="flex items-center justify-center gap-2"><img src={logoUrl} alt="Sublyma Style" className="size-16 shrink-0 object-contain" /><span className="text-xs font-bold text-white">Sublyma Style</span></div><p className="mx-auto max-w-xs text-[11px] leading-relaxed text-slate-400">Taller familiar casero dedicado a materializar tus ideas con calidad profesional. Operado desde Guacara, Venezuela.</p><div className="pt-1 text-[10px] font-medium text-cyan-500/80">© 2026 Sublyma Style · Todos los derechos reservados</div></footer>
       </div>
       <a href={quoteUrl} target="_blank" rel="noreferrer" aria-label="Cotizar por WhatsApp" className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-500 text-white shadow-2xl shadow-emerald-500/50 transition hover:bg-emerald-600"><MessageCircle className="size-7" /></a>
       {quote !== null && <QuoteModal initialValue={quote} onClose={() => setQuote(null)} />}
