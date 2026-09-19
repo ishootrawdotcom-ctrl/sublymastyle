@@ -166,11 +166,12 @@
 .bubble { position: fixed; z-index: 1; pointer-events: none; border: 1px solid rgba(125, 211, 252, 0.22); border-radius: 999px; box-shadow: inset 0 0 8px rgba(125, 211, 252, 0.1); animation: float 8s ease-in-out infinite; }
 .bubble-four { width: 7px; height: 7px; left: 24%; bottom: 19%; animation-delay: -1.5s; }
 .bubble-five { width: 4px; height: 4px; right: 27%; top: 49%; animation-delay: -6s; }
-.turtle { position: fixed; z-index: 2; pointer-events: none; font-size: 24px; line-height: 1; opacity: 0.13; filter: grayscale(0.25) saturate(0.7) drop-shadow(0 0 8px rgba(83, 218, 239, 0.2)); animation: swim 24s linear infinite; }
-.turtle-one { top: 28%; left: -8%; animation-delay: -2s; }
-.turtle-two { top: 61%; right: -8%; transform: scaleX(-1) scale(0.78); animation-delay: -11s; }
-.turtle-three { top: 78%; left: 15%; transform: scale(0.58); animation-delay: -17s; }
-@keyframes swim { 0% { translate: -10vw 0; rotate: -4deg; } 25% { translate: 28vw -18px; rotate: 3deg; } 50% { translate: 58vw 10px; rotate: -2deg; } 75% { translate: 88vw -14px; rotate: 4deg; } 100% { translate: 118vw 2px; rotate: -3deg; } }
+.turtle { position: fixed; z-index: 2; pointer-events: none; width: 72px; height: auto; opacity: 0.2; object-fit: contain; filter: saturate(0.72) brightness(0.82) drop-shadow(0 0 10px rgba(83, 218, 239, 0.18)); animation: swim 30s ease-in-out infinite; }
+.turtle-one { top: 28%; left: -10%; animation-delay: -4s; }
+.turtle-two { top: 61%; right: -10%; width: 58px; animation-delay: -16s; animation-direction: reverse; }
+.turtle-three { top: 78%; left: 15%; width: 42px; opacity: 0.14; animation-delay: -23s; }
+@keyframes swim { 0% { translate: -12vw 8px; rotate: -7deg; } 18% { translate: 14vw -16px; rotate: 2deg; } 38% { translate: 38vw 12px; rotate: 7deg; } 58% { translate: 61vw -10px; rotate: -1deg; } 78% { translate: 86vw 14px; rotate: -6deg; } 100% { translate: 120vw -4px; rotate: 4deg; } }
+@media (prefers-reduced-motion: reduce) { .sun-rays, .bubble, .turtle { animation: none; } }
 @keyframes ray-shimmer { from { transform: translateX(-2%) scale(1); } to { transform: translateX(2%) scale(1.05); } }
 .bubble-one { width: 9px; height: 9px; left: 12%; top: 38%; }
 .bubble-two { width: 5px; height: 5px; right: 14%; top: 22%; animation-delay: -3s; }
