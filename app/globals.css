@@ -163,6 +163,9 @@
   background-size: 180px 180px, 240px 240px;
 }
 .sun-rays { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.16; background: conic-gradient(from 205deg at 50% -8%, transparent 0deg, rgba(125, 211, 252, 0.16) 11deg, transparent 23deg, rgba(125, 211, 252, 0.1) 35deg, transparent 48deg, rgba(125, 211, 252, 0.12) 61deg, transparent 77deg); filter: blur(18px); animation: ray-shimmer 12s ease-in-out infinite alternate; }
+.logo-glow-primary, .logo-glow-secondary { animation: logo-breathe 5.5s ease-in-out infinite; transform-origin: center; }
+.logo-glow-secondary { animation-delay: -2.2s; }
+@keyframes logo-breathe { 0%, 100% { transform: scale(0.92); opacity: 0.5; } 50% { transform: scale(1.08); opacity: 0.9; } }
 .bubble { position: fixed; z-index: 1; pointer-events: none; border: 1px solid rgba(125, 211, 252, 0.22); border-radius: 999px; box-shadow: inset 0 0 8px rgba(125, 211, 252, 0.1); animation: float 8s ease-in-out infinite; }
 .bubble-four { width: 7px; height: 7px; left: 24%; bottom: 19%; animation-delay: -1.5s; }
 .bubble-five { width: 4px; height: 4px; right: 27%; top: 49%; animation-delay: -6s; }
@@ -171,7 +174,7 @@
 .turtle-two { top: 61%; right: -10%; width: 58px; animation-delay: -16s; animation-direction: reverse; }
 .turtle-three { top: 78%; left: 15%; width: 42px; opacity: 0.14; animation-delay: -23s; }
 @keyframes swim { 0% { translate: -12vw 8px; rotate: -7deg; } 18% { translate: 14vw -16px; rotate: 2deg; } 38% { translate: 38vw 12px; rotate: 7deg; } 58% { translate: 61vw -10px; rotate: -1deg; } 78% { translate: 86vw 14px; rotate: -6deg; } 100% { translate: 120vw -4px; rotate: 4deg; } }
-@media (prefers-reduced-motion: reduce) { .sun-rays, .bubble, .turtle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sun-rays, .bubble, .turtle, .logo-glow-primary, .logo-glow-secondary { animation: none; } }
 @keyframes ray-shimmer { from { transform: translateX(-2%) scale(1); } to { transform: translateX(2%) scale(1.05); } }
 .bubble-one { width: 9px; height: 9px; left: 12%; top: 38%; }
 .bubble-two { width: 5px; height: 5px; right: 14%; top: 22%; animation-delay: -3s; }
