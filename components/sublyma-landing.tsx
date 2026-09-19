@@ -106,7 +106,9 @@ export function SublymaLanding() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#01161e] text-slate-100">
       <div className="watermark" aria-hidden="true" />
-      <div className="bubble bubble-one" aria-hidden="true" /><div className="bubble bubble-two" aria-hidden="true" /><div className="bubble bubble-three" aria-hidden="true" />
+      <div className="sun-rays" aria-hidden="true" />
+      <div className="bubble bubble-one" aria-hidden="true" /><div className="bubble bubble-two" aria-hidden="true" /><div className="bubble bubble-three" aria-hidden="true" /><div className="bubble bubble-four" aria-hidden="true" /><div className="bubble bubble-five" aria-hidden="true" />
+      <div className="turtle turtle-one" aria-hidden="true">🐢</div><div className="turtle turtle-two" aria-hidden="true">🐢</div><div className="turtle turtle-three" aria-hidden="true">🐢</div>
       <div className="mx-auto min-h-screen w-full max-w-md border-x border-cyan-800/20 bg-[#01161e]/85 shadow-2xl backdrop-blur-sm">
         <header className="sticky top-0 z-50 flex items-center justify-between border-b border-cyan-800/30 bg-[#01161e]/95 px-4 py-3 backdrop-blur-md">
           <div className="flex items-center gap-3"><Logo /><div><h1 className="bg-gradient-to-r from-cyan-100 via-cyan-400 to-pink-400 bg-clip-text text-base font-extrabold tracking-tight text-transparent">Sublyma Style</h1><p className="text-[11px] font-medium text-cyan-100/70">Sublimacion con estilo</p></div></div>
