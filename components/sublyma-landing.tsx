@@ -45,6 +45,16 @@ const reviews = [
   ['Carlos Mendoza', 'Excelente atención y rapidez. Mandé a hacer tazas corporativas y quedaron impecables con calidad de primera.'],
   ['Mariana Silva', 'Las camisas personalizadas quedaron hermosas. El diseño y los colores son vibrantes. Súper recomendado.'],
   ['Alejandro R.', 'Muy profesionales y detallistas. El servicio express para nuestro negocio salvó nuestra presentación.'],
+  ['Jormary García', 'Excelente trabajo, me encantó tanto el hoodie con la taza; quedaron perfectas.'],
+  ['Pineda S. Junexi DV.', 'Súper recomendadísimo. Los diseños y las tazas personalizadas tienen una calidad increíble. Trabajan con excelencia.'],
+  ['Ashley Mendez', 'Excelente servicio, trabajo y atención.'],
+  ['Viviana Suarez', 'Excelente calidad y en tiempo récord.'],
+  ['Maria Flores', 'Excelente trabajo.'],
+  ['Jimmy Yanez', 'Excelente servicio, atención y calidad en el trabajo, recomiendo sus productos un 10 de 10.'],
+  ['Marines Reyes', 'Excelente atención y asesoría de María Fernanda. Recomendados al 100%.'],
+  ['MeliPilii', 'Excelentes.'],
+  ['Maria Flores', 'Trabajo de alta gama, puntualidad y responsabilidad. Los precios son los más competitivos del mercado.'],
+  ['Anlery Muziotti', 'Excelente atención, cuidado de los detalles y responsables puntuales con las fechas de entrega. Muy complacida con su trabajo. Los recomiendo.'],
 ]
 
 function Logo() {
