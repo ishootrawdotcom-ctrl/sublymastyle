@@ -57,7 +57,7 @@ const reviews = [
 ]
 
 const logoUrl = '/sublyma-logo-transparent.png'
-const coursePortraitUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Curso%20Sublyma%20Style%20%2821%20x%2029.7%20cm%29%20%2859%29.png-ml1kFiriaXA5R5FohgvKgTEVGYs92v.jpeg'
+const coursePortraitUrl = '/course-portrait-transparent.png'
 
 function Logo() {
   return <img src={logoUrl} alt="Sublyma Style" className="size-12 shrink-0 object-contain" />
