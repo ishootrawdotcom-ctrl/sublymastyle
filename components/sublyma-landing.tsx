@@ -14,7 +14,6 @@ import {
   Sparkles,
   Star,
   UserRound,
-  Waves,
   X,
 } from 'lucide-react'
 
@@ -57,12 +56,12 @@ const reviews = [
   ['Anlery Muziotti', 'Excelente atención, cuidado de los detalles y responsables puntuales con las fechas de entrega. Muy complacida con su trabajo. Los recomiendo.'],
 ]
 
+const logoUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Sublyma%20Style%20Isologo.png-DT6YPy4EQAS3RctGQ1PxdXeDLdWqT1.jpeg'
+
 function Logo() {
   return (
-    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-cyan-400 to-pink-500 p-[2px] shadow-lg shadow-cyan-500/20">
-      <div className="flex size-full items-center justify-center rounded-full bg-[#04293a]">
-        <Waves className="size-5 text-cyan-300" strokeWidth={2.5} />
-      </div>
+    <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#01161e] shadow-lg shadow-fuchsia-500/20 ring-1 ring-fuchsia-400/30">
+      <img src={logoUrl} alt="Sublyma Style" className="size-full scale-[1.18] object-cover mix-blend-screen" />
     </div>
   )
 }
