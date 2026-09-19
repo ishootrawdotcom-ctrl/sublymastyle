@@ -84,7 +84,7 @@ function QuoteModal({ initialValue, onClose }: { initialValue: string; onClose: 
             <p className="text-xs font-bold text-cyan-100">Mira lo que podemos crear</p>
             <a href={instagramVideoUrl} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-cyan-300 underline underline-offset-2">Ver en Instagram</a>
           </div>
-          <iframe src={`${instagramEmbedUrl}?autoplay=1`} title="Video de Sublyma Style en Instagram" className="aspect-[4/5] h-auto w-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="eager" />
+          <iframe src={`${instagramEmbedUrl}?autoplay=1&muted=1`} title="Video de Sublyma Style en Instagram" className="aspect-[4/5] h-auto w-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="eager" />
         </div>
         <div className="flex items-center justify-between border-b border-cyan-800/30 pb-3">
           <h2 id="quote-title" className="flex items-center gap-2 text-sm font-bold text-white"><Calculator className="size-4 text-cyan-400" /> Cotización Express WhatsApp</h2>
