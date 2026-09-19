@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 
 const whatsappBase = 'https://wa.me/584122984248'
+const instagramVideoUrl = 'https://www.instagram.com/p/DcJhS-wR2tW/'
+const instagramEmbedUrl = 'https://www.instagram.com/p/DcJhS-wR2tW/embed'
 
 const profiles = [
   {
@@ -77,6 +79,13 @@ function QuoteModal({ initialValue, onClose }: { initialValue: string; onClose: 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="quote-title">
       <div className="w-full max-w-md space-y-4 rounded-t-3xl border border-cyan-800/40 bg-[#04293a] p-5 shadow-2xl sm:rounded-2xl">
+        <div className="overflow-hidden rounded-2xl border border-cyan-700/40 bg-[#01161e] shadow-lg">
+          <div className="flex items-center justify-between border-b border-cyan-800/30 px-3 py-2">
+            <p className="text-xs font-bold text-cyan-100">Mira lo que podemos crear</p>
+            <a href={instagramVideoUrl} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-cyan-300 underline underline-offset-2">Ver en Instagram</a>
+          </div>
+          <iframe src={`${instagramEmbedUrl}?autoplay=1`} title="Video de Sublyma Style en Instagram" className="h-[280px] w-full border-0 sm:h-[320px]" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="eager" />
+        </div>
         <div className="flex items-center justify-between border-b border-cyan-800/30 pb-3">
           <h2 id="quote-title" className="flex items-center gap-2 text-sm font-bold text-white"><Calculator className="size-4 text-cyan-400" /> Cotización Express WhatsApp</h2>
           <button onClick={onClose} aria-label="Cerrar cotizador" className="rounded-full bg-[#01161e] p-2 text-slate-400 hover:text-white"><X className="size-4" /></button>
