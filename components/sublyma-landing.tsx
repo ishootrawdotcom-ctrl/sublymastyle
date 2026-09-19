@@ -1,0 +1,130 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  ArrowRight,
+  Building2,
+  Calculator,
+  ChevronRight,
+  Gift,
+  Camera,
+  Menu,
+  MessageCircle,
+  Music2,
+  Sparkles,
+  Star,
+  UserRound,
+  Waves,
+  X,
+} from 'lucide-react'
+
+const whatsappBase = 'https://wa.me/584122984248'
+
+const profiles = [
+  {
+    title: 'Empresas y Negocios',
+    description: 'Merchandising, uniformes corporativos, tazas personalizadas, pines, lanyards y medallas DTF UV.',
+    icon: Building2,
+    color: 'cyan',
+  },
+  {
+    title: 'Regalos y Ocasiones',
+    description: 'Detalles emotivos y sorpresas personalizadas para cumpleaños, aniversarios y fechas especiales.',
+    icon: Gift,
+    color: 'pink',
+  },
+  {
+    title: 'Estilo Personal',
+    description: 'Creaciones a medida, ropa urbana, temática de cultura pop y accesorios únicos con tu toque.',
+    icon: UserRound,
+    color: 'purple',
+  },
+]
+
+const reviews = [
+  ['Carlos Mendoza', 'Excelente atención y rapidez. Mandé a hacer tazas corporativas y quedaron impecables con calidad de primera.'],
+  ['Mariana Silva', 'Las camisas personalizadas quedaron hermosas. El diseño y los colores son vibrantes. Súper recomendado.'],
+  ['Alejandro R.', 'Muy profesionales y detallistas. El servicio express para nuestro negocio salvó nuestra presentación.'],
+]
+
+function Logo() {
+  return (
+    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-cyan-400 to-pink-500 p-[2px] shadow-lg shadow-cyan-500/20">
+      <div className="flex size-full items-center justify-center rounded-full bg-[#04293a]">
+        <Waves className="size-5 text-cyan-300" strokeWidth={2.5} />
+      </div>
+    </div>
+  )
+}
+
+function QuoteModal({ initialValue, onClose }: { initialValue: string; onClose: () => void }) {
+  const [product, setProduct] = useState(initialValue)
+  const [quantity, setQuantity] = useState('')
+  const [details, setDetails] = useState('')
+
+  function sendQuote() {
+    const message = `Hola Sublyma Style,\nQuiero cotizar lo siguiente:\n- Producto: ${product || 'Servicio general'}\n- Cantidad: ${quantity || 'No especificada'}\n- Detalles: ${details || 'Ninguno'}`
+    window.open(`${whatsappBase}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+    onClose()
+  }
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="quote-title">
+      <div className="w-full max-w-md space-y-4 rounded-t-3xl border border-cyan-800/40 bg-[#04293a] p-5 shadow-2xl sm:rounded-2xl">
+        <div className="flex items-center justify-between border-b border-cyan-800/30 pb-3">
+          <h2 id="quote-title" className="flex items-center gap-2 text-sm font-bold text-white"><Calculator className="size-4 text-cyan-400" /> Cotización Express WhatsApp</h2>
+          <button onClick={onClose} aria-label="Cerrar cotizador" className="rounded-full bg-[#01161e] p-2 text-slate-400 hover:text-white"><X className="size-4" /></button>
+        </div>
+        <div className="space-y-3">
+          {[
+            ['¿Qué producto necesitas?', product, setProduct, 'Ej. Tazas corporativas, camisas DTF...'],
+            ['Cantidad aproximada', quantity, setQuantity, 'Ej. 12, 50, 100...'],
+          ].map(([label, value, setter, placeholder]) => (
+            <label key={label as string} className="block text-xs font-semibold text-slate-300">
+              {label as string}
+              <input value={value as string} onChange={(event) => (setter as (value: string) => void)(event.target.value)} placeholder={placeholder as string} type={label === 'Cantidad aproximada' ? 'number' : 'text'} className="mt-1 w-full rounded-xl border border-cyan-800/40 bg-[#01161e] px-3 py-2.5 text-xs font-normal text-white outline-none placeholder:text-slate-500 focus:border-cyan-400" />
+            </label>
+          ))}
+          <label className="block text-xs font-semibold text-slate-300">Detalles o requerimientos<textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={3} placeholder="Diseño listo, colores, fecha límite..." className="mt-1 w-full resize-none rounded-xl border border-cyan-800/40 bg-[#01161e] px-3 py-2.5 text-xs font-normal text-white outline-none placeholder:text-slate-500 focus:border-cyan-400" /></label>
+          <button onClick={sendQuote} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:brightness-110"><MessageCircle className="size-4" /> Enviar Cotización por WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SublymaLanding() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [quote, setQuote] = useState<string | null>(null)
+  const quoteUrl = `${whatsappBase}?text=${encodeURIComponent('Hola Sublyma Style, quiero cotizar un trabajo personalizado')}`
+
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-[#01161e] text-slate-100">
+      <div className="watermark" aria-hidden="true" />
+      <div className="bubble bubble-one" aria-hidden="true" /><div className="bubble bubble-two" aria-hidden="true" /><div className="bubble bubble-three" aria-hidden="true" />
+      <div className="mx-auto min-h-screen w-full max-w-md border-x border-cyan-800/20 bg-[#01161e]/85 shadow-2xl backdrop-blur-sm">
+        <header className="sticky top-0 z-50 flex items-center justify-between border-b border-cyan-800/30 bg-[#01161e]/95 px-4 py-3 backdrop-blur-md">
+          <div className="flex items-center gap-3"><Logo /><div><h1 className="bg-gradient-to-r from-cyan-100 via-cyan-400 to-pink-400 bg-clip-text text-base font-extrabold tracking-tight text-transparent">Sublyma Style</h1><p className="text-[11px] font-medium text-cyan-100/70">Taller Familiar de Sublimación</p></div></div>
+          <div className="flex items-center gap-2"><button onClick={() => setQuote('')} className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-700 to-cyan-500 px-3 py-2 text-xs font-bold shadow-lg shadow-cyan-500/20 transition hover:brightness-110"><Calculator className="size-3" /> Cotizar</button><button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} className="rounded-full border border-cyan-800/40 bg-[#04293a] p-2.5 text-cyan-100">{menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}</button></div>
+        </header>
+        {menuOpen && <nav className="absolute left-0 right-0 z-40 space-y-2 border-b border-cyan-800/40 bg-[#04293a]/95 p-5 shadow-2xl backdrop-blur-xl"><a onClick={() => setMenuOpen(false)} href="#perfiles" className="block rounded-lg p-2 text-sm font-semibold text-slate-200 hover:bg-cyan-800/20">Soluciones a medida</a><a onClick={() => setMenuOpen(false)} href="#resenas" className="block rounded-lg p-2 text-sm font-semibold text-slate-200 hover:bg-cyan-800/20">Reseñas verificadas</a><a onClick={() => setMenuOpen(false)} href="#comunidad" className="block rounded-lg p-2 text-sm font-semibold text-slate-200 hover:bg-cyan-800/20">Redes sociales</a><div className="border-t border-cyan-800/30 pt-3 text-xs text-slate-400">Guacara, Carabobo, VE <span className="float-right font-bold text-cyan-400">0412-2984248</span></div></nav>}
+
+        <main className="relative z-10 space-y-8 px-4 py-6">
+          <section className="space-y-5 pt-2 text-center"><div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-[#04293a]/80 px-3 py-1 text-xs font-medium text-cyan-100"><span className="size-2 animate-pulse rounded-full bg-emerald-400" /> Taller Familiar Activo · Pedidos Express</div><h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white">Transformamos tus <span className="bg-gradient-to-r from-cyan-400 via-pink-500 to-purple-400 bg-clip-text text-transparent">ideas, marcas y recuerdos</span> en piezas únicas.</h2><p className="mx-auto max-w-xs text-sm leading-relaxed text-slate-300">Especialistas en sublimación, DTF UV y personalización a medida desde casa con calidad de exportación y amor familiar.</p><div className="space-y-3 pt-2"><a href={quoteUrl} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3.5 text-sm font-bold shadow-xl shadow-emerald-600/20 transition hover:brightness-110"><MessageCircle className="size-5" /> Cotizar por WhatsApp</a><a href="#perfiles" className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-800/40 bg-[#04293a]/90 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:bg-[#04293a]"><Gift className="size-4 text-pink-400" /> Ver Catálogo de Productos</a></div></section>
+
+          <section id="perfiles" className="space-y-4 pt-4"><div className="flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><Sparkles className="size-4 text-cyan-400" /> Soluciones a Medida</h3><span className="text-xs font-semibold text-cyan-400">Toca para cotizar</span></div><div className="space-y-3">{profiles.map(({ title, description, icon: Icon, color }) => <button key={title} onClick={() => setQuote(title)} className={`group relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border border-cyan-800/30 bg-[#04293a]/70 p-4 text-left shadow-lg transition hover:bg-[#04293a] ${color === 'pink' ? 'hover:border-pink-500/40' : color === 'purple' ? 'hover:border-purple-500/40' : 'hover:border-cyan-400/40'}`}><div className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${color === 'pink' ? 'border-pink-500/40 bg-pink-500/20 text-pink-400' : color === 'purple' ? 'border-purple-500/40 bg-purple-500/20 text-purple-400' : 'border-cyan-500/40 bg-cyan-500/20 text-cyan-400'}`}><Icon className="size-5" /></div><div className="flex-1"><h4 className="text-sm font-bold text-white">{title}</h4><p className="mt-1 text-xs leading-relaxed text-slate-300">{description}</p></div><ChevronRight className="mt-3 size-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-white" /></button>)}</div></section>
+
+          <section id="resenas" className="space-y-3 pt-2"><div className="flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><Star className="size-4 fill-amber-400 text-amber-400" /> Reseñas Verificadas</h3><span className="flex items-center gap-1 text-xs font-bold text-amber-400"><Star className="size-3 fill-amber-400" /> 5.0 (Google)</span></div><div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">{reviews.map(([name, text]) => <article key={name} className="min-w-[260px] rounded-2xl border border-cyan-800/30 bg-[#04293a]/90 p-3.5 shadow-md"><div className="mb-1.5 flex gap-0.5 text-amber-400">{Array.from({ length: 5 }).map((_, index) => <Star key={index} className="size-3 fill-current" />)}</div><p className="text-xs italic leading-relaxed text-slate-200">&quot;{text}&quot;</p><div className="mt-3 flex justify-between border-t border-cyan-800/20 pt-2 text-[10px] text-slate-400"><span className="font-bold text-slate-300">{name}</span><span>Google Maps</span></div></article>)}</div></section>
+
+          <section id="comunidad" className="space-y-3 pt-2"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><Music2 className="size-4 text-purple-400" /> Comunidad y Procesos</h3><div className="grid grid-cols-2 gap-3"><a href="https://instagram.com/sublymastyle" target="_blank" rel="noreferrer" className="flex flex-col items-center rounded-2xl border border-rose-500/30 bg-gradient-to-tr from-amber-500/20 via-rose-500/20 to-purple-500/20 p-3.5 text-center"><Camera className="mb-1 size-7 text-rose-400" /><span className="text-xs font-bold text-white">Instagram</span><span className="mt-0.5 text-[10px] text-slate-300">@sublymastyle</span></a><a href="https://tiktok.com/@sublymastyle" target="_blank" rel="noreferrer" className="flex flex-col items-center rounded-2xl border border-cyan-800/30 bg-[#04293a]/80 p-3.5 text-center"><Music2 className="mb-1 size-7 text-cyan-400" /><span className="text-xs font-bold text-white">TikTok</span><span className="mt-0.5 text-[10px] text-slate-300">@sublymastyle</span></a></div></section>
+        </main>
+
+        <footer className="mt-8 space-y-3 border-t border-cyan-800/30 bg-[#01161e]/95 px-4 py-5 text-center"><div className="flex items-center justify-center gap-2"><div className="scale-50"><Logo /></div><span className="-ml-2 text-xs font-bold text-white">Sublyma Style</span></div><p className="mx-auto max-w-xs text-[11px] leading-relaxed text-slate-400">Taller familiar casero dedicado a materializar tus ideas con calidad profesional. Operado desde Guacara, Venezuela.</p><div className="pt-1 text-[10px] font-medium text-cyan-500/80">© 2026 Sublyma Style · Todos los derechos reservados</div></footer>
+      </div>
+      <a href={quoteUrl} target="_blank" rel="noreferrer" aria-label="Cotizar por WhatsApp" className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-500 text-white shadow-2xl shadow-emerald-500/50 transition hover:bg-emerald-600"><MessageCircle className="size-7" /></a>
+      {quote !== null && <QuoteModal initialValue={quote} onClose={() => setQuote(null)} />}
+    </div>
+  )
+}
+
+export function ArrowLink({ children }: { children: React.ReactNode }) { return <span className="inline-flex items-center gap-1">{children}<ArrowRight className="size-3" /></span> }
