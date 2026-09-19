@@ -59,11 +59,7 @@ const reviews = [
 const logoUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Sublyma%20Style%20Isologo.png-DT6YPy4EQAS3RctGQ1PxdXeDLdWqT1.jpeg'
 
 function Logo() {
-  return (
-    <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#01161e] shadow-lg shadow-fuchsia-500/20 ring-1 ring-fuchsia-400/30">
-      <img src={logoUrl} alt="Sublyma Style" className="size-full scale-[1.18] object-cover mix-blend-screen" />
-    </div>
-  )
+  return <img src={logoUrl} alt="Sublyma Style" className="size-12 shrink-0 object-contain mix-blend-screen" />
 }
 
 function QuoteModal({ initialValue, onClose }: { initialValue: string; onClose: () => void }) {
