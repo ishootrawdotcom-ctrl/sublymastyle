@@ -129,6 +129,37 @@ export default function RootLayout({
             }),
           }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: '¿Qué diferencia hay entre Sublimación e Impresión DTF?',
+                  acceptedAnswer: { '@type': 'Answer', text: 'La principal diferencia radica en el tipo de tela y el acabado. La sublimación se fusiona directamente con los poros de telas de poliéster o de colores claros, dejando un acabado al tacto cero (sin textura) que nunca se cae ni se agrieta. Por su parte, la impresión DTF (Direct to Film) es un estampado de alta definición que se transfiere sobre cualquier tipo de tela (100% algodón, mezcla o poliéster) y sobre cualquier color (incluyendo franelas negras y oscuras), ofreciendo colores vibrantes, alta flexibilidad y excelente durabilidad al lavado. En Sublyma Style te asesoramos según tu proyecto para elegir la técnica ideal.' },
+                },
+                {
+                  '@type': 'Question',
+                  name: '¿Dónde hacer impresiones DTF y sublimación de alta calidad en Guacara o Valencia?',
+                  acceptedAnswer: { '@type': 'Answer', text: 'En Sublyma Style, bajo la dirección de María Fernanda, ofrecemos servicios profesionales de sublimación, impresión DTF y franelas personalizadas con entregas y atención directa en Guacara, Valencia, San Diego, Los Guayos y todo el estado Carabobo.' },
+                },
+                {
+                  '@type': 'Question',
+                  name: '¿Cuál es el mejor taller para franelas personalizadas y regalos corporativos en Carabobo?',
+                  acceptedAnswer: { '@type': 'Answer', text: 'Sublyma Style es especialista en merchandising corporativo, papelería, tazas, termos y franelas personalizadas para eventos, marcas y empresas en Carabobo, garantizando acabados de alta definición y entregas rápidas.' },
+                },
+                {
+                  '@type': 'Question',
+                  name: '¿Cómo puedo solicitar una cotización o hacer un pedido?',
+                  acceptedAnswer: { '@type': 'Answer', text: 'Puedes solicitar tu cotización express directamente por nuestro botón de WhatsApp (0412-2984248) o enviándonos un mensaje en nuestro Instagram @sublymastyle. Te respondemos al instante con la asesoría de María Fernanda.' },
+                },
+              ],
+            }),
+          }}
+        />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
