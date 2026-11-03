@@ -50,6 +50,7 @@ export const metadata: Metadata = {
       index: true,
       follow: true,
       'max-image-preview': 'large',
+      'max-video-preview': -1,
       'max-snippet': -1,
     },
   },
@@ -95,9 +96,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
-              '@type': 'LocalBusiness',
+              '@type': ['LocalBusiness', 'ScreenPrintingShop'],
               '@id': `${siteUrl}#business`,
               name: 'Sublyma Style',
+              founder: { '@type': 'Person', name: 'María Fernanda' },
+              sameAs: ['https://www.instagram.com/sublymastyle/', siteUrl],
               url: siteUrl,
               image: `${siteUrl}/sublyma-logo.png`,
               logo: `${siteUrl}/sublyma-style-logo.png`,
@@ -114,7 +117,24 @@ export default function RootLayout({
                 { '@type': 'City', name: 'Guacara' },
                 { '@type': 'City', name: 'Valencia' },
                 { '@type': 'AdministrativeArea', name: 'Carabobo' },
+                { '@type': 'City', name: 'Puerto Cabello' },
+                { '@type': 'City', name: 'San Joaquín' },
+                { '@type': 'Country', name: 'Venezuela' },
               ],
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'Servicios de personalización Sublyma Style',
+                itemListElement: [
+                  'Franelas personalizadas',
+                  'Impresión DTF',
+                  'Sublimación personalizada',
+                  'Merchandising corporativo',
+                ].map((name, position) => ({
+                  '@type': 'Offer',
+                  position: position + 1,
+                  itemOffered: { '@type': 'Service', name },
+                })),
+              },
               makesOffer: [
                 'Sublimación personalizada',
                 'Franelas personalizadas',
