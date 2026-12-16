@@ -1,316 +1,475 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Flame, Layers, ShieldCheck, Sparkles } from 'lucide-react'
+import { Flame, Sparkles, ArrowDown } from 'lucide-react'
+import { assetPath } from '@/lib/assets'
 
-export function QualityLayers() {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const [explode, setExplode] = useState(0.65)
-  const [manualOverride, setManualOverride] = useState(false)
-  const [mode, setMode] = useState<'sublyma' | 'common'>('sublyma')
+interface HeroScrollytellingProps {
+  /** Total de frames si subes tu secuencia a public/frames/frame-001.webp ... */
+  frameCount?: number
+  onQuoteClick?: () => void
+}
+
+function padFrame(index: number) {
+  return String(index).padStart(3, '0')
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+function drawShirtPath(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number
+) {
+  ctx.beginPath()
+  ctx.moveTo(cx - 52 * scale, cy - 125 * scale)
+  // Cuello
+  ctx.quadraticCurveTo(cx, cy - 95 * scale, cx + 52 * scale, cy - 125 * scale)
+  // Hombro derecho y manga derecha
+  ctx.lineTo(cx + 125 * scale, cy - 95 * scale)
+  ctx.lineTo(cx + 175 * scale, cy - 25 * scale)
+  ctx.lineTo(cx + 132 * scale, cy + 18 * scale)
+  ctx.lineTo(cx + 98 * scale, cy - 18 * scale)
+  // Costado derecho y ruedo
+  ctx.lineTo(cx + 94 * scale, cy + 145 * scale)
+  ctx.quadraticCurveTo(cx, cy + 154 * scale, cx - 94 * scale, cy + 145 * scale)
+  // Costado izquierdo y manga izquierda
+  ctx.lineTo(cx - 98 * scale, cy - 18 * scale)
+  ctx.lineTo(cx - 132 * scale, cy + 18 * scale)
+  ctx.lineTo(cx - 175 * scale, cy - 25 * scale)
+  ctx.lineTo(cx - 125 * scale, cy - 95 * scale)
+  ctx.closePath()
+}
+
+export function HeroScrollytelling({
+  frameCount = 60,
+  onQuoteClick,
+}: HeroScrollytellingProps) {
+  const sectionRef = useRef<HTMLDivElement | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const [scrollStage, setScrollStage] = useState(0)
+  const [hasSequence, setHasSequence] = useState(false)
 
   useEffect(() => {
-    if (manualOverride) return
-    const el = containerRef.current
-    if (!el) return
+    const canvas = canvasRef.current
+    const section = sectionRef.current
+    if (!canvas || !section) return
 
+    const ctx = canvas.getContext('2d', { alpha: true })
+    if (!ctx) return
+
+    let cancelled = false
     let rafId = 0
+    let targetProgress = 0
+    let currentProgress = 0
+    let lastReportedStage = -1
 
-    const updateOnScroll = () => {
-      rafId = 0
-      const rect = el.getBoundingClientRect()
-      const vh = window.innerHeight || 800
-      // 0 cuando entra por abajo, 1 cuando está en el centro/arriba
-      const progress = 1 - Math.min(1, Math.max(0, (rect.top - vh * 0.18) / (vh * 0.65)))
-      setExplode(Number(progress.toFixed(3)))
+    // Intentamos detectar si el usuario ya subió secuencia real en /public/frames/frame-001.webp
+    const images: (HTMLImageElement | null)[] = new Array(frameCount).fill(null)
+    let loadedFrames = 0
+
+    const probe = new Image()
+    probe.src = assetPath('/frames/frame-001.webp')
+    probe.onload = () => {
+      if (cancelled) return
+      setHasSequence(true)
+      images[0] = probe
+      loadedFrames = 1
+
+      for (let i = 2; i <= frameCount; i++) {
+        const img = new Image()
+        img.src = assetPath(`/frames/frame-${padFrame(i)}.webp`)
+        img.onload = () => {
+          if (!cancelled) {
+            images[i - 1] = img
+            loadedFrames += 1
+          }
+        }
+      }
     }
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateOnScroll)
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr))
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr))
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    updateOnScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    resizeCanvas()
+    const observer = new ResizeObserver(resizeCanvas)
+    observer.observe(canvas)
+
+    const updateTarget = () => {
+      const rect = section.getBoundingClientRect()
+      const totalScrollable = Math.max(1, rect.height - window.innerHeight)
+      const raw = -rect.top / totalScrollable
+      targetProgress = Math.min(1, Math.max(0, raw))
+    }
+
+    window.addEventListener('scroll', updateTarget, { passive: true })
+    updateTarget()
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    const renderProceduralSublimation = (
+      width: number,
+      height: number,
+      progress: number,
+      time: number
+    ) => {
+      ctx.clearRect(0, 0, width, height)
+
+      const cx = width / 2
+      const cy = height / 2 + 6
+      const baseScale = Math.min(width / 420, height / 380) * 0.92
+      const floatY = prefersReducedMotion ? 0 : Math.sin(time * 0.002) * 5
+      const tilt = (progress - 0.5) * 0.08
+
+      // Aura de estudio detrás del producto
+      const glow = ctx.createRadialGradient(
+        cx,
+        cy + floatY,
+        12,
+        cx,
+        cy + floatY,
+        210 * baseScale
+      )
+      glow.addColorStop(0, `rgba(34, 211, 238, ${0.14 + progress * 0.22})`)
+      glow.addColorStop(0.55, `rgba(236, 72, 153, ${0.06 + progress * 0.16})`)
+      glow.addColorStop(1, 'rgba(1, 22, 30, 0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, width, height)
+
+      ctx.save()
+      ctx.translate(cx, cy + floatY)
+      ctx.rotate(tilt)
+
+      // Sombra suave debajo de la prenda
+      ctx.save()
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+      ctx.filter = 'blur(16px)'
+      ctx.beginPath()
+      ctx.ellipse(0, 168 * baseScale, 92 * baseScale, 14 * baseScale, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+
+      // 1. Base blanca de la franela (tela poliéster virgen)
+      drawShirtPath(ctx, 0, 0, baseScale)
+      const fabricGrad = ctx.createLinearGradient(
+        -120 * baseScale,
+        -120 * baseScale,
+        120 * baseScale,
+        150 * baseScale
+      )
+      fabricGrad.addColorStop(0, '#f8fafc')
+      fabricGrad.addColorStop(0.5, '#e2e8f0')
+      fabricGrad.addColorStop(1, '#cbd5e1')
+      ctx.fillStyle = fabricGrad
+      ctx.fill()
+
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'
+      ctx.stroke()
+
+      // 2. Clip dentro de la franela para revelar la sublimación con el scroll
+      ctx.save()
+      drawShirtPath(ctx, 0, 0, baseScale)
+      ctx.clip()
+
+      const revealTop = 160 * baseScale - progress * 305 * baseScale
+
+      // Arte sublimado vibrante que sube desde abajo hacia arriba
+      ctx.beginPath()
+      ctx.rect(
+        -200 * baseScale,
+        revealTop,
+        400 * baseScale,
+        350 * baseScale
+      )
+      ctx.clip()
+
+      const subGrad = ctx.createLinearGradient(
+        -110 * baseScale,
+        -130 * baseScale,
+        110 * baseScale,
+        150 * baseScale
+      )
+      subGrad.addColorStop(0, '#0891b2')
+      subGrad.addColorStop(0.35, '#6366f1')
+      subGrad.addColorStop(0.68, '#ec4899')
+      subGrad.addColorStop(1, '#f97316')
+      ctx.fillStyle = subGrad
+      ctx.fillRect(
+        -200 * baseScale,
+        -160 * baseScale,
+        400 * baseScale,
+        340 * baseScale
+      )
+
+      // Ondas artísticas y destellos dentro del estampado sublimado
+      ctx.globalAlpha = 0.28
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath()
+        ctx.arc(
+          (-55 + i * 38) * baseScale,
+          (-35 + (i % 2) * 55) * baseScale,
+          (58 + i * 12) * baseScale,
+          0,
+          Math.PI * 2
+        )
+        ctx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#fde047'
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+
+      // Emblema central "SUBLYMA" sobre el pecho
+      ctx.save()
+      drawRoundedRect(
+        ctx,
+        -56 * baseScale,
+        -38 * baseScale,
+        112 * baseScale,
+        44 * baseScale,
+        10 * baseScale
+      )
+      ctx.fillStyle = 'rgba(1, 22, 30, 0.55)'
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `800 ${Math.max(10, Math.round(13 * baseScale))}px system-ui, sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('SUBLYMA', 0, -20 * baseScale)
+      ctx.fillStyle = '#67e8f9'
+      ctx.font = `700 ${Math.max(8, Math.round(8.5 * baseScale))}px system-ui, sans-serif`
+      ctx.fillText('HD 200°C FUSIÓN', 0, -6 * baseScale)
+      ctx.restore()
+
+      ctx.restore() // fin clip revelación
+
+      // 3. Línea térmica brillante justo en el borde donde ocurre la sublimación
+      if (progress > 0.03 && progress < 0.97) {
+        ctx.save()
+        drawShirtPath(ctx, 0, 0, baseScale)
+        ctx.clip()
+
+        const heatGrad = ctx.createLinearGradient(
+          0,
+          revealTop - 16 * baseScale,
+          0,
+          revealTop + 16 * baseScale
+        )
+        heatGrad.addColorStop(0, 'rgba(249, 115, 22, 0)')
+        heatGrad.addColorStop(0.5, 'rgba(251, 146, 60, 0.95)')
+        heatGrad.addColorStop(1, 'rgba(249, 115, 22, 0)')
+        ctx.fillStyle = heatGrad
+        ctx.fillRect(
+          -190 * baseScale,
+          revealTop - 16 * baseScale,
+          380 * baseScale,
+          32 * baseScale
+        )
+        ctx.restore()
+      }
+
+      ctx.restore()
+    }
+
+    const renderSequenceFrame = (
+      width: number,
+      height: number,
+      progress: number
+    ) => {
+      const idx = Math.min(
+        frameCount - 1,
+        Math.max(0, Math.round(progress * (frameCount - 1)))
+      )
+      // Si ese frame aún no cargó, busca el más cercano ya cargado
+      let img = images[idx]
+      if (!img) {
+        for (let offset = 1; offset < frameCount; offset++) {
+          if (idx - offset >= 0 && images[idx - offset]) {
+            img = images[idx - offset]
+            break
+          }
+          if (idx + offset < frameCount && images[idx + offset]) {
+            img = images[idx + offset]
+            break
+          }
+        }
+      }
+      if (!img) return
+
+      ctx.clearRect(0, 0, width, height)
+      const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight)
+      const canvasRatio = width / Math.max(1, height)
+      let drawW = width
+      let drawH = height
+      let offsetX = 0
+      let offsetY = 0
+
+      if (imgRatio > canvasRatio) {
+        drawW = height * imgRatio
+        offsetX = (width - drawW) / 2
+      } else {
+        drawH = width / imgRatio
+        offsetY = (height - drawH) / 2
+      }
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH)
+    }
+
+    const tick = (time: number) => {
+      if (cancelled) return
+
+      const lerpFactor = prefersReducedMotion ? 1 : 0.12
+      currentProgress += (targetProgress - currentProgress) * lerpFactor
+
+      const rect = canvas.getBoundingClientRect()
+      if (hasSequence && loadedFrames > 0) {
+        renderSequenceFrame(rect.width, rect.height, currentProgress)
+      } else {
+        renderProceduralSublimation(rect.width, rect.height, currentProgress, time)
+      }
+
+      const nextStage = currentProgress < 0.34 ? 0 : currentProgress < 0.68 ? 1 : 2
+      if (nextStage !== lastReportedStage) {
+        lastReportedStage = nextStage
+        setScrollStage(nextStage)
+      }
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', onScroll)
+      cancelled = true
+      window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', updateTarget)
+      observer.disconnect()
     }
-  }, [manualOverride])
+  }, [frameCount, hasSequence])
 
-  const sublymaLayers = [
+  const stages = [
     {
-      title: 'Sellado Térmico UV',
-      subtitle: 'Brillo HD intacto tras +100 lavadas',
-      badge: '0% grietas',
-      border: 'border-cyan-400/60',
-      bg: 'from-cyan-500/25 via-sky-500/15 to-transparent',
-      glow: 'shadow-[0_12px_35px_rgba(34,211,238,0.25)]',
+      tag: '01 · TELA VIRGEN',
+      title: 'Prenda lista para transformar',
+      desc: 'Poliéster de alta densidad preparado para absorber color puro.',
+      badge: '0% relieve',
     },
     {
-      title: 'Tinta Gasificada a 200 °C',
-      subtitle: 'La tinta se funde DENTRO de la fibra',
-      badge: 'Tacto cero',
-      border: 'border-pink-400/60',
-      bg: 'from-pink-500/30 via-purple-500/20 to-orange-400/15',
-      glow: 'shadow-[0_12px_35px_rgba(236,72,153,0.28)]',
+      tag: '02 · FUSIÓN TÉRMICA 200 °C',
+      title: 'La tinta se convierte en gas',
+      desc: 'El diseño penetra los poros de la fibra: nunca queda pegado encima.',
+      badge: 'Colores HD',
     },
     {
-      title: 'Fibra Poliéster Micro-Porosa',
-      subtitle: 'Absorbe el pigmento sin relieve plástico',
-      badge: 'Transpirable',
-      border: 'border-white/30',
-      bg: 'from-slate-100/20 via-slate-300/10 to-transparent',
-      glow: 'shadow-[0_10px_28px_rgba(255,255,255,0.1)]',
+      tag: '03 · RESULTADO SUBLYMA',
+      title: 'Imposible de agrietar o borrar',
+      desc: 'Lavada tras lavada mantiene el brillo intacto con tacto cero.',
+      badge: 'Duración extrema',
     },
   ]
 
-  const commonLayers = [
-    {
-      title: 'Capa Plástica Superficial',
-      subtitle: 'Queda pegada encima: se siente gruesa y acartonada',
-      badge: 'Se agrieta',
-      border: 'border-rose-500/60',
-      bg: 'from-rose-600/30 via-amber-700/20 to-transparent',
-      glow: 'shadow-[0_12px_30px_rgba(244,63,94,0.22)]',
-    },
-    {
-      title: 'Pegamento Térmico Débil',
-      subtitle: 'Con lavadas y calor empieza a levantarse en las esquinas',
-      badge: 'Se despega',
-      border: 'border-amber-500/50',
-      bg: 'from-amber-600/25 via-slate-700/20 to-transparent',
-      glow: 'shadow-[0_10px_25px_rgba(245,158,11,0.18)]',
-    },
-    {
-      title: 'Tela Sin Fusión Real',
-      subtitle: 'El diseño nunca entra al tejido, solo tapa los poros',
-      badge: 'Da calor',
-      border: 'border-slate-500/40',
-      bg: 'from-slate-600/25 via-slate-800/30 to-transparent',
-      glow: 'shadow-none',
-    },
-  ]
-
-  const activeLayers = mode === 'sublyma' ? sublymaLayers : commonLayers
+  const active = stages[scrollStage]
 
   return (
     <section
-      ref={containerRef}
-      id="calidad"
-      className="mx-auto w-full max-w-5xl scroll-mt-24 rounded-3xl border border-cyan-400/20 bg-gradient-to-b from-[#041f2b]/95 via-[#01161e]/95 to-[#061826]/95 p-5 shadow-2xl sm:p-8"
+      ref={sectionRef}
+      aria-label="Experiencia interactiva de sublimación"
+      className="relative h-[185vh] w-full"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-300">
-            <Layers className="size-3.5 text-pink-400" />
-            Ingeniería Textil · Rayos X
-          </p>
-          <h3 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            ¿Por qué nuestro estampado{' '}
-            <span className="bg-gradient-to-r from-cyan-400 via-pink-400 to-orange-300 bg-clip-text text-transparent">
-              nunca se cae?
-            </span>
-          </h3>
-          <p className="max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-            Desliza para separar las capas en 3D y compara nuestra fusión térmica a 200 °C frente a un estampado común.
-          </p>
-        </div>
-
-        {/* Selector Sublyma vs Estampado común */}
-        <div className="inline-flex rounded-2xl border border-white/15 bg-[#01161e] p-1">
-          <button
-            type="button"
-            onClick={() => setMode('sublyma')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              mode === 'sublyma'
-                ? 'bg-gradient-to-r from-cyan-500 to-pink-500 text-white shadow-lg'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <ShieldCheck className="size-3.5" />
-            Sublyma Style
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('common')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              mode === 'common'
-                ? 'bg-rose-500/80 text-white shadow-lg'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <AlertTriangle className="size-3.5" />
-            Estampado Común
-          </button>
-        </div>
-      </div>
-
-      {/* Escenario Isométrico 3D */}
-      <div className="mt-8 grid items-center gap-8 lg:grid-cols-2">
-        <div
-          className="relative flex h-[310px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.14),rgba(1,22,30,0.95)_70%)] sm:h-[340px]"
-          style={{ perspective: '1000px' }}
-        >
-          {/* Glow térmico central */}
-          <div
-            className={`pointer-events-none absolute size-52 rounded-full blur-3xl transition-colors duration-500 ${
-              mode === 'sublyma' ? 'bg-cyan-500/20' : 'bg-rose-500/15'
-            }`}
-            aria-hidden="true"
-          />
-
-          <div
-            className="relative h-44 w-56 sm:w-64"
-            style={{ transformStyle: 'preserve-3d' }}
-          >
-            {activeLayers.map((layer, idx) => {
-              // Capa 0 arriba, Capa 2 abajo
-              const centerOffset = 1 - idx
-              const separation = explode * 66
-              const translateY = -centerOffset * separation
-              const translateZ = centerOffset * (explode * 42)
-              const crackClass =
-                mode === 'common' && idx === 0
-                  ? 'border-dashed'
-                  : ''
-
-              return (
-                <div
-                  key={layer.title}
-                  className={`absolute inset-0 flex flex-col justify-between rounded-2xl border bg-gradient-to-br p-4 backdrop-blur-md transition-[border-color,box-shadow] duration-300 ${layer.border} ${layer.bg} ${layer.glow} ${crackClass}`}
-                  style={{
-                    transform: `translateY(${translateY}px) translateZ(${translateZ}px) rotateX(56deg) rotateZ(-28deg)`,
-                    transformStyle: 'preserve-3d',
-                    willChange: 'transform',
-                  }}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                      Capa 0{idx + 1}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        mode === 'sublyma'
-                          ? 'bg-cyan-400/20 text-cyan-200'
-                          : 'bg-rose-500/25 text-rose-200'
-                      }`}
-                    >
-                      {layer.badge}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-extrabold text-white">
-                      {layer.title}
-                    </p>
-                  </div>
-                </div>
-              )
-            })}
+      <div className="sticky top-16 mx-auto flex h-[calc(100dvh-4.5rem)] max-w-5xl flex-col justify-between overflow-hidden rounded-3xl border border-cyan-400/20 bg-gradient-to-b from-[#031d27]/95 via-[#01161e]/95 to-[#061826]/95 p-4 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-8">
+        {/* Encabezado editorial estilo lujo */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">
+            <Flame className="size-3.5 text-orange-400" />
+            <span>{active.tag}</span>
           </div>
-        </div>
-
-        {/* Controles y explicación técnica */}
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-[#01161e]/80 p-4">
-            <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-200">
-                Separación 3D de capas
-              </span>
-              <span className="font-extrabold text-cyan-300">
-                {Math.round(explode * 100)}%
-              </span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(explode * 100)}
-              onChange={(e) => {
-                setManualOverride(true)
-                setExplode(Number(e.target.value) / 100)
-              }}
-              aria-label="Separación 3D de capas"
-              className="h-2 w-full cursor-pointer appearance-none rounded-full bg-cyan-950 accent-cyan-400"
-            />
-            <div className="mt-2 flex justify-between text-[10px] font-semibold text-slate-400">
-              <button
-                type="button"
-                onClick={() => {
-                  setManualOverride(true)
-                  setExplode(0)
-                }}
-                className="hover:text-cyan-300"
-              >
-                Prenda unida
-              </button>
-              <button
-                type="button"
-                onClick={() => setManualOverride(false)}
-                className="text-cyan-300 hover:underline"
-              >
-                Modo automático con scroll
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setManualOverride(true)
-                  setExplode(1)
-                }}
-                className="hover:text-pink-300"
-              >
-                Explosión total
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            {activeLayers.map((layer, idx) => (
-              <div
-                key={layer.title}
-                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5"
-              >
-                <div
-                  className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
-                    mode === 'sublyma'
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'bg-rose-500/20 text-rose-300'
-                  }`}
-                >
-                  {idx + 1}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-white">
-                      {layer.title}
-                    </h4>
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                      {layer.badge}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                    {layer.subtitle}
-                  </p>
-                </div>
-              </div>
+          <div className="flex items-center gap-1.5">
+            {stages.map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === scrollStage
+                    ? 'w-7 bg-gradient-to-r from-cyan-400 to-pink-500'
+                    : 'w-2 bg-white/20'
+                }`}
+              />
             ))}
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-orange-400/25 bg-orange-400/10 px-3.5 py-2.5 text-xs text-orange-100">
-            {mode === 'sublyma' ? (
-              <>
-                <Flame className="size-4 shrink-0 text-orange-400" />
-                <span>
-                  En <strong>Sublyma Style</strong> también trabajamos DTF premium para franelas negras y 100% algodón.
-                </span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="size-4 shrink-0 text-rose-300" />
-                <span>
-                  Cambia arriba a <strong>Sublyma Style</strong> para ver la diferencia al instante.
-                </span>
-              </>
+        {/* Escenario central 60 FPS */}
+        <div className="relative my-2 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_40%,rgba(8,145,178,0.18),rgba(1,22,30,0.9)_72%)]">
+          <canvas
+            ref={canvasRef}
+            className="h-full w-full"
+            aria-label="Animación de sublimación térmica controlada por scroll"
+          />
+
+          {/* Etiquetas flotantes estilo estudio */}
+          <div className="pointer-events-none absolute left-3 top-3 rounded-xl border border-white/15 bg-[#01161e]/75 px-3 py-1.5 backdrop-blur-md sm:left-5 sm:top-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Acabado
+            </p>
+            <p className="text-xs font-bold text-white">{active.badge}</p>
+          </div>
+
+          <div className="pointer-events-none absolute bottom-3 right-3 rounded-xl border border-pink-400/25 bg-[#01161e]/75 px-3 py-1.5 text-right backdrop-blur-md sm:bottom-5 sm:right-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-pink-300">
+              Sublyma Style
+            </p>
+            <p className="text-xs font-bold text-white">200 °C · HD</p>
+          </div>
+        </div>
+
+        {/* Pie editorial + CTA */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-lg space-y-1">
+            <h3 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+              {active.title}
+            </h3>
+            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+              {active.desc}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300/80">
+              <ArrowDown className="size-3.5 animate-bounce" />
+              Desliza para sublimar
+            </span>
+            {onQuoteClick && (
+              <button
+                onClick={onQuoteClick}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-pink-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
+              >
+                <Sparkles className="size-3.5" />
+                Personalizar
+              </button>
             )}
           </div>
         </div>
