@@ -16,16 +16,14 @@ import {
   Menu,
   MessageCircle,
   Music2,
-  Rotate3D,
   Sparkles,
   Star,
   UserRound,
   X,
 } from 'lucide-react'
 import { assetPath } from '@/lib/assets'
-import { HeroScrollytelling } from '@/components/HeroScrollytelling'
 import { ThermalMug3D } from '@/components/ThermalMug3D'
-import { Configurator3D } from '@/components/Configurator3D'
+import { AstraeaShowcase } from '@/components/AstraeaShowcase'
 import { QualityLayers } from '@/components/QualityLayers'
 
 const whatsappBase = 'https://wa.me/584122984248'
@@ -323,8 +321,8 @@ export function SublymaLanding() {
     'Hola Sublyma Style, quiero cotizar un trabajo personalizado'
   )}`
 
-  function scrollToStudio() {
-    document.getElementById('estudio-3d')?.scrollIntoView({ behavior: 'smooth' })
+  function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
@@ -354,18 +352,17 @@ export function SublymaLanding() {
                 Sublyma Style
               </h1>
               <p className="text-[11px] font-medium text-cyan-100/70">
-                Sublimación &amp; DTF · Estudio 3D
+                Sublimación &amp; DTF
               </p>
             </div>
           </div>
 
-          {/* Navegación desktop */}
           <nav className="hidden items-center gap-5 text-xs font-semibold text-slate-300 lg:flex">
             <a href="#taza-3d" className="transition hover:text-cyan-300">
               Taza 3D
             </a>
-            <a href="#estudio-3d" className="transition hover:text-cyan-300">
-              Estudio 360°
+            <a href="#coleccion" className="transition hover:text-cyan-300">
+              Franelas
             </a>
             <a href="#calidad" className="transition hover:text-cyan-300">
               Calidad
@@ -406,14 +403,14 @@ export function SublymaLanding() {
                 href="#taza-3d"
                 className="flex items-center gap-2 rounded-lg p-2 text-sm font-semibold text-cyan-200 hover:bg-cyan-800/20"
               >
-                <Flame className="size-4 text-orange-400" /> Taza Blanca 3D en Vivo
+                <Flame className="size-4 text-orange-400" /> Taza 3D Realista
               </a>
               <a
                 onClick={() => setMenuOpen(false)}
-                href="#estudio-3d"
+                href="#coleccion"
                 className="flex items-center gap-2 rounded-lg p-2 text-sm font-semibold text-pink-200 hover:bg-cyan-800/20"
               >
-                <Rotate3D className="size-4 text-cyan-400" /> Estudio 360° (Diseña tu pieza)
+                <Sparkles className="size-4 text-cyan-400" /> Colección de Franelas
               </a>
               <a
                 onClick={() => setMenuOpen(false)}
@@ -482,8 +479,8 @@ export function SublymaLanding() {
         )}
       </header>
 
-      <main className="relative z-10 mx-auto flex max-w-6xl flex-col gap-12 px-4 py-8 sm:gap-16 sm:px-6 sm:py-12">
-        {/* HERO EDITORIAL LUJOSO */}
+      <main className="relative z-10 mx-auto flex max-w-6xl flex-col gap-14 px-4 py-8 sm:gap-20 sm:px-6 sm:py-12">
+        {/* HERO EDITORIAL ESTILO ASTRAEA */}
         <section className="mx-auto max-w-4xl space-y-6 pt-2 text-center">
           <div className="relative mx-auto flex h-28 w-full items-center justify-center sm:h-44">
             <div
@@ -520,11 +517,11 @@ export function SublymaLanding() {
           <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
             <button
               type="button"
-              onClick={scrollToStudio}
+              onClick={() => scrollToSection('taza-3d')}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-pink-500 px-7 py-4 text-sm font-extrabold text-white shadow-xl shadow-cyan-500/25 transition hover:brightness-110 sm:w-auto"
             >
-              <Rotate3D className="size-5" />
-              Diseñar en Estudio 3D (Gratis)
+              <Flame className="size-5" />
+              Explorar Taza 3D y Trabajos
             </button>
 
             <a
@@ -539,20 +536,17 @@ export function SublymaLanding() {
           </div>
         </section>
 
-        {/* EXPERIENCIA 1: TAZA BLANCA 3D SUBLIMÁNDOSE AL HACER SCROLL */}
-        <ThermalMug3D onCustomizeClick={scrollToStudio} />
+        {/* 1. TAZA 3D FOTORREALISTA CON TUS 3 DISEÑOS REALES */}
+        <ThermalMug3D onQuoteClick={(label) => setQuote(label)} />
 
-        {/* EXPERIENCIA 2: HERO SCROLLYTELLING 60 FPS (FRANELA TÉRMICA) */}
-        <HeroScrollytelling onQuoteClick={scrollToStudio} />
+        {/* 2. GALERÍA EDITORIAL ASTRAEA CON TUS FRANELAS REALES */}
+        <AstraeaShowcase onSelectProduct={(label) => setQuote(label)} />
 
-        {/* EXPERIENCIA 3: ESTUDIO INTERACTIVO 360° (FRANELA + TAZA + WHATSAPP) */}
-        <Configurator3D />
-
-        {/* EXPERIENCIA 4: EXPLOSIÓN DE CAPAS 3D (CALIDAD) */}
+        {/* 3. EXPLOSIÓN DE CAPAS 3D (CALIDAD TÉRMICA) */}
         <QualityLayers />
 
-        {/* ELIGE TU OBJETIVO (GRID EDITORIAL ESTILO ASTRAEA) */}
-        <section id="perfiles" className="mx-auto w-full max-w-5xl scroll-mt-24 space-y-5">
+        {/* 4. ELIGE TU OBJETIVO */}
+        <section id="perfiles" className="mx-auto w-full max-w-6xl scroll-mt-24 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-xl font-extrabold text-white sm:text-2xl">
               <Sparkles className="size-5 text-cyan-400" /> Elige tu objetivo
@@ -600,8 +594,8 @@ export function SublymaLanding() {
           </div>
         </section>
 
-        {/* FUNDADORA + CURSO EN GRID RESPONSIVE */}
-        <div className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.4fr]">
+        {/* 5. FUNDADORA + CURSO */}
+        <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[0.9fr_1.4fr]">
           <section
             id="fundadora"
             className="flex flex-col justify-between scroll-mt-24 rounded-3xl border border-pink-400/25 bg-gradient-to-br from-[#24183b]/90 via-[#102f38]/90 to-[#073344]/90 p-6 shadow-xl shadow-purple-950/20"
@@ -711,8 +705,8 @@ export function SublymaLanding() {
           </section>
         </div>
 
-        {/* RESEÑAS VERIFICADAS */}
-        <section id="resenas" className="mx-auto w-full max-w-5xl scroll-mt-24 space-y-4">
+        {/* 6. RESEÑAS VERIFICADAS */}
+        <section id="resenas" className="mx-auto w-full max-w-6xl scroll-mt-24 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-xl font-extrabold text-white sm:text-2xl">
               <Star className="size-5 fill-amber-400 text-amber-400" /> Reseñas Verificadas
@@ -744,8 +738,8 @@ export function SublymaLanding() {
           </div>
         </section>
 
-        {/* MIS PRODUCTOS AMAZON */}
-        <section id="productos" className="mx-auto w-full max-w-5xl scroll-mt-24 space-y-4">
+        {/* 7. MIS PRODUCTOS AMAZON */}
+        <section id="productos" className="mx-auto w-full max-w-6xl scroll-mt-24 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-xl font-extrabold text-white sm:text-2xl">
               <ShoppingBag className="size-5 text-pink-400" /> Mis Productos
@@ -786,8 +780,8 @@ export function SublymaLanding() {
           </div>
         </section>
 
-        {/* FAQ + COMUNIDAD */}
-        <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1.4fr_0.9fr]">
+        {/* 8. FAQ + COMUNIDAD */}
+        <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.4fr_0.9fr]">
           <section id="faq" className="scroll-mt-24 space-y-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
@@ -854,7 +848,7 @@ export function SublymaLanding() {
         </div>
       </main>
 
-      <footer className="relative z-10 mx-auto mt-8 max-w-5xl space-y-4 border-t border-cyan-800/30 bg-gradient-to-b from-[#04293a]/40 to-transparent px-4 py-10 text-center">
+      <footer className="relative z-10 mx-auto mt-8 max-w-6xl space-y-4 border-t border-cyan-800/30 bg-gradient-to-b from-[#04293a]/40 to-transparent px-4 py-10 text-center">
         <div className="rounded-3xl border border-orange-300/25 bg-gradient-to-br from-orange-400/10 via-pink-500/10 to-cyan-400/10 px-6 py-8 shadow-[0_0_35px_rgba(249,115,22,0.08)]">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300">
             Tu próxima gran idea empieza aquí
