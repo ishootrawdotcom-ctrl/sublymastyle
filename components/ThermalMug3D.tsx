@@ -15,19 +15,16 @@ const MUG_DESIGNS = [
   {
     id: 'jack',
     label: 'Jack · Cielo',
-    tag: 'Personalizada',
     src: '/showcase/mug-jack.png',
   },
   {
     id: 'avengers',
     label: 'Avengers Doomsday',
-    tag: 'Full Color HD',
     src: '/showcase/mug-avengers.png',
   },
   {
     id: 'gta',
     label: 'GTA VI Vice City',
-    tag: 'Cómic & Retrato',
     src: '/showcase/mug-gta.png',
   },
 ] as const
@@ -44,7 +41,6 @@ function paintWrapFromImage(
   const w = canvas.width
   const h = canvas.height
 
-  // Base blanca porcelana para márgenes superior/inferior y transición suave al asa
   ctx.fillStyle = '#f8fafc'
   ctx.fillRect(0, 0, w, h)
 
@@ -55,63 +51,40 @@ function paintWrapFromImage(
 
   ctx.drawImage(img, marginX, marginY, drawW, drawH)
 
-  // Degradado sutil en los extremos laterales para fundir con la cerámica del asa
-  const leftFade = ctx.createLinearGradient(marginX, 0, marginX + 42, 0)
+  const leftFade = ctx.createLinearGradient(marginX, 0, marginX + 24, 0)
   leftFade.addColorStop(0, '#f8fafc')
   leftFade.addColorStop(1, 'rgba(248, 250, 252, 0)')
   ctx.fillStyle = leftFade
-  ctx.fillRect(marginX, marginY, 42, drawH)
+  ctx.fillRect(marginX, marginY, 24, drawH)
 
-  const rightFade = ctx.createLinearGradient(w - marginX - 42, 0, w - marginX, 0)
+  const rightFade = ctx.createLinearGradient(w - marginX - 24, 0, w - marginX, 0)
   rightFade.addColorStop(0, 'rgba(248, 250, 252, 0)')
   rightFade.addColorStop(1, '#f8fafc')
   ctx.fillStyle = rightFade
-  ctx.fillRect(w - marginX - 42, marginY, 42, drawH)
-}
-
-function updateThermalAlphaCanvas(
-  canvas: HTMLCanvasElement,
-  progress: number
-) {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
-  const w = canvas.width
-  const h = canvas.height
-
-  // Blanco = velo de cerámica blanca opaco | Negro = transparente (revela diseño abajo)
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, w, h)
-
-  if (progress <= 0.005) return
-
-  const revealTop = h * (1 - Math.min(1, progress))
-  const feather = Math.round(h * 0.09)
-
-  const grad = ctx.createLinearGradient(0, revealTop - feather, 0, revealTop + feather)
-  grad.addColorStop(0, '#ffffff')
-  grad.addColorStop(1, '#000000')
-
-  ctx.fillStyle = grad
-  ctx.fillRect(0, Math.max(0, revealTop - feather), w, feather * 2)
-
-  if (revealTop + feather < h) {
-    ctx.fillStyle = '#000000'
-    ctx.fillRect(0, revealTop + feather, w, h - (revealTop + feather))
-  }
+  ctx.fillRect(w - marginX - 24, marginY, 24, drawH)
 }
 
 export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
   const sectionRef = useRef<HTMLDivElement | null>(null)
   const mountRef = useRef<HTMLDivElement | null>(null)
+  const progressLabelRef = useRef<HTMLParagraphElement | null>(null)
   const wrapCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapTexRef = useRef<THREE.CanvasTexture | null>(null)
   const loadedImagesRef = useRef<Record<string, HTMLImageElement>>({})
+  const activeDesignRef = useRef<DesignId>('jack')
 
   const [activeDesign, setActiveDesign] = useState<DesignId>('jack')
-  const [progressUI, setProgressUI] = useState(0)
 
-  // Precarga de tus 3 diseños reales
+  useEffect(() => {
+    activeDesignRef.current = activeDesign
+    const img = loadedImagesRef.current[activeDesign]
+    if (img && wrapCanvasRef.current && wrapTexRef.current) {
+      paintWrapFromImage(wrapCanvasRef.current, img)
+      wrapTexRef.current.needsUpdate = true
+    }
+  }, [activeDesign])
+
+  // Precarga ligera de tus 3 diseños
   useEffect(() => {
     MUG_DESIGNS.forEach((item) => {
       const img = new Image()
@@ -119,22 +92,17 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       img.src = assetPath(item.src)
       img.onload = () => {
         loadedImagesRef.current[item.id] = img
-        if (item.id === activeDesign && wrapCanvasRef.current && wrapTexRef.current) {
+        if (
+          item.id === activeDesignRef.current &&
+          wrapCanvasRef.current &&
+          wrapTexRef.current
+        ) {
           paintWrapFromImage(wrapCanvasRef.current, img)
           wrapTexRef.current.needsUpdate = true
         }
       }
     })
   }, [])
-
-  // Cambiar diseño en la taza al instante
-  useEffect(() => {
-    const img = loadedImagesRef.current[activeDesign]
-    if (img && wrapCanvasRef.current && wrapTexRef.current) {
-      paintWrapFromImage(wrapCanvasRef.current, img)
-      wrapTexRef.current.needsUpdate = true
-    }
-  }, [activeDesign])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -146,7 +114,6 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
     let isVisible = true
     let targetProgress = 0
     let currentProgress = -1
-    let lastAlphaProgress = -1
     let lastReportedStep = -1
 
     const scene = new THREE.Scene()
@@ -163,24 +130,25 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       alpha: true,
       powerPreference: 'high-performance',
     })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
+    renderer.localClippingEnabled = true
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
     renderer.setSize(container.clientWidth, container.clientHeight)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.08
     container.appendChild(renderer.domElement)
 
-    // Iluminación HDRI real de estudio fotográfico
+    // Iluminación HDRI real optimizada
     const pmrem = new THREE.PMREMGenerator(renderer)
     const roomEnv = new RoomEnvironment()
     const envTarget = pmrem.fromScene(roomEnv, 0.04)
     scene.environment = envTarget.texture
-    scene.environmentIntensity = 0.9
+    scene.environmentIntensity = 0.88
 
-    const keyLight = new THREE.DirectionalLight('#ffffff', 1.2)
+    const keyLight = new THREE.DirectionalLight('#ffffff', 1.15)
     keyLight.position.set(4, 5, 4)
     scene.add(keyLight)
 
-    const cyanAccent = new THREE.DirectionalLight('#38bdf8', 0.55)
+    const cyanAccent = new THREE.DirectionalLight('#38bdf8', 0.5)
     cyanAccent.position.set(-4, 2, -2)
     scene.add(cyanAccent)
 
@@ -188,18 +156,17 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
     controls.enableDamping = true
     controls.dampingFactor = 0.06
     controls.enablePan = false
-    controls.enableZoom = false // importante para no bloquear el scroll de la página
-    controls.minPolarAngle = Math.PI * 0.25
-    controls.maxPolarAngle = Math.PI * 0.65
+    controls.enableZoom = false
+    controls.minPolarAngle = Math.PI * 0.28
+    controls.maxPolarAngle = Math.PI * 0.62
     controls.autoRotate = true
-    controls.autoRotateSpeed = 0.9
+    controls.autoRotateSpeed = 0.85
 
-    // Grupo Taza 11oz
     const mugGroup = new THREE.Group()
     mugGroup.rotation.y = -0.55
     scene.add(mugGroup)
 
-    // 1. Porcelana blanca vitrificada realista
+    // 1. Porcelana blanca
     const lathePoints = [
       new THREE.Vector2(0.0, -1.04),
       new THREE.Vector2(0.84, -1.04),
@@ -212,21 +179,19 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       new THREE.Vector2(0.86, -0.85),
       new THREE.Vector2(0.0, -0.85),
     ]
-    const bodyGeo = new THREE.LatheGeometry(lathePoints, 72)
+    const bodyGeo = new THREE.LatheGeometry(lathePoints, 56)
     const porcelainMat = new THREE.MeshPhysicalMaterial({
       color: '#f8fafc',
       roughness: 0.1,
       metalness: 0.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
-      ior: 1.52,
-      reflectivity: 0.9,
-      envMapIntensity: 1.25,
+      envMapIntensity: 1.2,
     })
     const bodyMesh = new THREE.Mesh(bodyGeo, porcelainMat)
     mugGroup.add(bodyMesh)
 
-    // 2. Asa curva realista
+    // 2. Asa curva
     const handleCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.94, 0.63, 0),
       new THREE.Vector3(1.36, 0.65, 0),
@@ -235,14 +200,14 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       new THREE.Vector3(1.31, -0.61, 0),
       new THREE.Vector3(0.94, -0.61, 0),
     ])
-    const handleGeo = new THREE.TubeGeometry(handleCurve, 44, 0.102, 24, false)
+    const handleGeo = new THREE.TubeGeometry(handleCurve, 36, 0.102, 18, false)
     const handleMesh = new THREE.Mesh(handleGeo, porcelainMat)
     mugGroup.add(handleMesh)
 
-    // 3. Arte panorámico sublimado (con reflejo real de porcelana encima)
+    // 3. Arte panorámico sublimado (1024x512 = 4x más liviano en GPU)
     const wrapCanvas = document.createElement('canvas')
-    wrapCanvas.width = 2048
-    wrapCanvas.height = 1024
+    wrapCanvas.width = 1024
+    wrapCanvas.height = 512
     wrapCanvasRef.current = wrapCanvas
 
     const ctx = wrapCanvas.getContext('2d')
@@ -251,21 +216,21 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       ctx.fillRect(0, 0, wrapCanvas.width, wrapCanvas.height)
     }
 
-    const existingImg = loadedImagesRef.current[activeDesign]
+    const existingImg = loadedImagesRef.current[activeDesignRef.current]
     if (existingImg) {
       paintWrapFromImage(wrapCanvas, existingImg)
     }
 
     const wrapTex = new THREE.CanvasTexture(wrapCanvas)
     wrapTex.colorSpace = THREE.SRGBColorSpace
-    wrapTex.anisotropy = 8
+    wrapTex.anisotropy = 4
     wrapTexRef.current = wrapTex
 
     const sleeveGeo = new THREE.CylinderGeometry(
       0.994,
       0.994,
       1.86,
-      72,
+      56,
       1,
       true,
       Math.PI * 0.67,
@@ -276,26 +241,20 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       roughness: 0.11,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      ior: 1.52,
-      envMapIntensity: 1.2,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.18,
     })
     const sleeveMesh = new THREE.Mesh(sleeveGeo, sleeveMat)
     sleeveMesh.position.y = 0.01
     mugGroup.add(sleeveMesh)
 
-    // 4. Velo térmico blanco encima que se desvanece al hacer scroll
-    const alphaCanvas = document.createElement('canvas')
-    alphaCanvas.width = 64
-    alphaCanvas.height = 256
-    updateThermalAlphaCanvas(alphaCanvas, 0)
-
-    const alphaTex = new THREE.CanvasTexture(alphaCanvas)
+    // 4. Velo blanco OPACO cortado por hardware (cero redraw de textura)
+    const veilClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.96)
     const veilGeo = new THREE.CylinderGeometry(
-      0.997,
-      0.997,
+      0.998,
+      0.998,
       1.865,
-      72,
+      56,
       1,
       true,
       Math.PI * 0.67,
@@ -306,21 +265,19 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
-      transparent: true,
-      alphaMap: alphaTex,
-      depthWrite: false,
-      envMapIntensity: 1.25,
+      envMapIntensity: 1.2,
+      clippingPlanes: [veilClipPlane],
     })
     const veilMesh = new THREE.Mesh(veilGeo, veilMat)
     veilMesh.position.y = 0.01
     mugGroup.add(veilMesh)
 
-    // 5. Sutil aro térmico luminoso en el frente de calor (200 °C)
+    // 5. Aro térmico luminoso (200 °C)
     const heatRingGeo = new THREE.CylinderGeometry(
       1.003,
       1.003,
-      0.045,
-      64,
+      0.032,
+      52,
       1,
       true,
       Math.PI * 0.67,
@@ -329,7 +286,7 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
     const heatRingMat = new THREE.MeshBasicMaterial({
       color: '#fb923c',
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -338,18 +295,18 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
     heatRing.visible = false
     mugGroup.add(heatRing)
 
-    // 6. Sombra de estudio suave debajo de la taza
+    // 6. Sombra suave debajo
     const shadowCanvas = document.createElement('canvas')
-    shadowCanvas.width = 256
-    shadowCanvas.height = 256
+    shadowCanvas.width = 128
+    shadowCanvas.height = 128
     const sCtx = shadowCanvas.getContext('2d')
     if (sCtx) {
-      const sGrad = sCtx.createRadialGradient(128, 128, 10, 128, 128, 120)
-      sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.58)')
-      sGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)')
+      const sGrad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 60)
+      sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)')
+      sGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.2)')
       sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)')
       sCtx.fillStyle = sGrad
-      sCtx.fillRect(0, 0, 256, 256)
+      sCtx.fillRect(0, 0, 128, 128)
     }
     const shadowTex = new THREE.CanvasTexture(shadowCanvas)
     const shadowGeo = new THREE.PlaneGeometry(3.2, 3.2)
@@ -397,28 +354,30 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       if (!isVisible) return
 
       if (currentProgress < 0) currentProgress = targetProgress
-      currentProgress += (targetProgress - currentProgress) * 0.1
+      currentProgress += (targetProgress - currentProgress) * 0.14
 
-      if (Math.abs(currentProgress - lastAlphaProgress) > 0.004) {
-        lastAlphaProgress = currentProgress
-        updateThermalAlphaCanvas(alphaCanvas, currentProgress)
-        alphaTex.needsUpdate = true
+      // Corte instantáneo en GPU (0.0001ms, cero parpadeo)
+      const cutY = -0.94 + currentProgress * 1.9
+      veilClipPlane.constant = -cutY
+      veilMesh.visible = currentProgress < 0.99
 
-        const showHeat = currentProgress > 0.03 && currentProgress < 0.96
-        heatRing.visible = showHeat
-        if (showHeat) {
-          heatRing.position.y = -0.92 + currentProgress * 1.85
-          heatRingMat.opacity = Math.sin(currentProgress * Math.PI) * 0.72
-        }
+      const showHeat = currentProgress > 0.02 && currentProgress < 0.97
+      heatRing.visible = showHeat
+      if (showHeat) {
+        heatRing.position.y = cutY
+        heatRingMat.opacity = Math.sin(currentProgress * Math.PI) * 0.72
       }
 
       controls.update()
       renderer.render(scene, camera)
 
+      // Actualiza texto directo en el DOM sin re-renderizar React
       const step = Math.round(currentProgress * 100)
-      if (Math.abs(step - lastReportedStep) >= 2) {
+      if (step !== lastReportedStep) {
         lastReportedStep = step
-        setProgressUI(step)
+        if (progressLabelRef.current) {
+          progressLabelRef.current.textContent = `${step}% revelado`
+        }
       }
     }
 
@@ -450,7 +409,6 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
       shadowMat.dispose()
 
       wrapTex.dispose()
-      alphaTex.dispose()
       shadowTex.dispose()
       renderer.dispose()
 
@@ -460,24 +418,23 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
     }
   }, [])
 
-  const currentInfo = MUG_DESIGNS.find((d) => d.id === activeDesign) ?? MUG_DESIGNS[0]
+  const currentInfo =
+    MUG_DESIGNS.find((d) => d.id === activeDesign) ?? MUG_DESIGNS[0]
 
   return (
     <section
       ref={sectionRef}
       id="taza-3d"
       aria-label="Taza 3D fotorrealista con sublimación térmica"
-      className="relative h-[175vh] w-full"
+      className="relative h-[165vh] w-full"
     >
-      <div className="sticky top-16 mx-auto flex h-[calc(100dvh-4.5rem)] max-w-6xl flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#04161f]/95 via-[#011118]/95 to-[#061826]/95 p-4 shadow-[0_30px_90px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:p-8">
-        {/* Encabezado editorial */}
+      <div className="sticky top-16 mx-auto flex h-[calc(100dvh-4.5rem)] max-w-6xl flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#04161f] via-[#011118] to-[#061826] p-4 shadow-[0_30px_90px_rgba(0,0,0,0.75)] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-orange-200">
             <Flame className="size-3.5 text-orange-400" />
             <span>Taza 11 oz · Estudio Fotorrealista</span>
           </div>
 
-          {/* Selector de tus 3 diseños reales */}
           <div className="flex flex-wrap items-center gap-1.5">
             {MUG_DESIGNS.map((item) => (
               <button
@@ -496,34 +453,34 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
           </div>
         </div>
 
-        {/* Escenario WebGL 3D */}
         <div className="relative my-3 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_42%,rgba(56,189,248,0.14),rgba(1,16,23,0.98)_72%)]">
           <div
             ref={mountRef}
             className="h-full w-full cursor-grab active:cursor-grabbing"
           />
 
-          <div className="pointer-events-none absolute left-3 top-3 rounded-xl border border-white/10 bg-[#01161e]/80 px-3 py-2 backdrop-blur-md sm:left-5 sm:top-5">
+          <div className="pointer-events-none absolute left-3 top-3 rounded-xl border border-white/10 bg-[#01161e]/90 px-3 py-2 sm:left-5 sm:top-5">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
               Diseño Real
             </p>
             <p className="text-xs font-bold text-white">{currentInfo.label}</p>
           </div>
 
-          <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-[#01161e]/80 px-3 py-1.5 text-[10px] font-bold text-slate-200 backdrop-blur-md sm:right-5 sm:top-5">
+          <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-[#01161e]/90 px-3 py-1.5 text-[10px] font-bold text-slate-200 sm:right-5 sm:top-5">
             <Rotate3D className="size-3.5 text-cyan-400" />
             Arrastra para girar 360°
           </div>
 
-          <div className="pointer-events-none absolute bottom-3 right-3 rounded-xl border border-white/10 bg-[#01161e]/80 px-3 py-2 text-right backdrop-blur-md sm:bottom-5 sm:right-5">
+          <div className="pointer-events-none absolute bottom-3 right-3 rounded-xl border border-white/10 bg-[#01161e]/90 px-3 py-2 text-right sm:bottom-5 sm:right-5">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-orange-300">
               Sublimación 200 °C
             </p>
-            <p className="text-xs font-bold text-white">{progressUI}% revelado</p>
+            <p ref={progressLabelRef} className="text-xs font-bold text-white">
+              0% revelado
+            </p>
           </div>
         </div>
 
-        {/* Pie */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <h3 className="text-lg font-extrabold tracking-tight text-white sm:text-2xl">
@@ -542,7 +499,9 @@ export function ThermalMug3D({ onQuoteClick }: ThermalMug3DProps) {
             {onQuoteClick && (
               <button
                 type="button"
-                onClick={() => onQuoteClick(`Taza 11 oz diseño ${currentInfo.label}`)}
+                onClick={() =>
+                  onQuoteClick(`Taza 11 oz diseño ${currentInfo.label}`)
+                }
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-pink-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
               >
                 <Sparkles className="size-3.5" />
